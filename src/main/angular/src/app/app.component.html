@@ -145,6 +145,11 @@
   }
   @if (isAdmin$ | async) {
     <li>
+      <a routerLink="/v2/tournaments/schedule-mail" class="text-xl" (click)="($any(document.activeElement))?.blur()">Spielplan versenden</a>
+    </li>
+  }
+  @if (isAdmin$ | async) {
+    <li>
       <a routerLink="/v2/simulation" class="text-xl" (click)="($any(document.activeElement))?.blur()">Simulation</a>
     </li>
   }

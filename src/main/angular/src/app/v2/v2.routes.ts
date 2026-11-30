@@ -30,6 +30,10 @@ export const routes: Routes = [
     loadComponent: () => import("./pages/tournaments/tournament-registrations.component").then(c => c.TournamentRegistrationsComponent)
   },
   {
+    path: "tournaments/schedule-mail",
+    loadComponent: () => import("./pages/tournaments/tournament-schedule-mail.component").then(c => c.TournamentScheduleMailComponent)
+  },
+  {
     path: "tournaments/generate/:groupId",
     loadComponent: () => import("./pages/tournaments/tournament-generate.component").then(c => c.TournamentGenerateComponent)
   },
