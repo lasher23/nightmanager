@@ -7,6 +7,15 @@ public class ProposeRequest {
     private String name;
     private List<Long> categoryIds;
     private LocalDateTime startTime;
+    private List<ScheduleBreakDto> breaks;
+
+    public List<ScheduleBreakDto> getBreaks() {
+        return breaks;
+    }
+
+    public void setBreaks(List<ScheduleBreakDto> breaks) {
+        this.breaks = breaks;
+    }
 
     public String getName() {
         return name;

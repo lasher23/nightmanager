@@ -285,6 +285,10 @@ export class GameGenerationEditorComponent implements OnInit {
     const proposal = this.proposal();
     if (!proposal) return;
 
+    // Keep each hall's time slots (incl. breaks) and only change which game sits in which slot.
+    const slotTimes = new Map<number, number[]>(this.hallBlocks().map(block =>
+      [block.hall.id, block.games.map(g => new Date(g.startDate).getTime())]));
+
     if (event.previousContainer === event.container) {
       moveItemInArray(event.container.data, event.previousIndex, event.currentIndex);
     } else {
@@ -292,10 +296,14 @@ export class GameGenerationEditorComponent implements OnInit {
     }
     event.container.data.forEach(game => game.hallId = targetHallId);
 
-    const base = new Date(proposal.startTime).getTime();
+    const gameMillis = 10 * 60 * 1000;
     for (const block of this.hallBlocks()) {
+      const times = [...(slotTimes.get(block.hall.id) ?? [])];
+      while (times.length < block.games.length) {
+        times.push(times.length ? times[times.length - 1] + gameMillis : new Date(proposal.startTime).getTime());
+      }
       block.games.forEach((game, index) => {
-        game.startDate = new Date(base + index * 10 * 60 * 1000).toISOString();
+        game.startDate = new Date(times[index]).toISOString();
       });
     }
 

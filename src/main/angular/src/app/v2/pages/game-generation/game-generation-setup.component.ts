@@ -53,6 +53,21 @@ import {ProposalSummary} from '../../../model/GameGenerationProposal';
                 <label class="label mt-3"><span class="label-text">Name (optional)</span></label>
                 <input type="text" class="input input-bordered" [(ngModel)]="proposalName" placeholder="z.B. Spielplan Samstag" />
 
+                <label class="label mt-3"><span class="label-text">Pausen (alle Hallen)</span></label>
+                @for (b of breaks; track $index) {
+                  <div class="flex items-center gap-2 mb-2">
+                    <select class="select select-bordered select-sm flex-1" [(ngModel)]="b.after">
+                      @for (o of breakOptions; track o.value) {
+                        <option [ngValue]="o.value">{{ o.label }}</option>
+                      }
+                    </select>
+                    <input type="number" min="1" class="input input-bordered input-sm w-20" [(ngModel)]="b.minutes" />
+                    <span class="text-sm">Min.</span>
+                    <button class="btn btn-sm btn-ghost text-error" (click)="removeBreak($index)">✕</button>
+                  </div>
+                }
+                <button class="btn btn-sm btn-outline self-start" (click)="addBreak()">+ Pause</button>
+
                 @if (error()) {
                   <div class="alert alert-error mt-3">{{ error() }}</div>
                 }
@@ -116,6 +131,15 @@ export class GameGenerationSetupComponent implements OnInit {
   selectedTournamentId: number | null = null;
   startTime = '';
   proposalName = '';
+  breaks: { after: string; minutes: number }[] = [];
+  breakOptions = [
+    {value: 'R1', label: 'Nach Runde 1'},
+    {value: 'R2', label: 'Nach Runde 2'},
+    {value: 'R3', label: 'Nach Runde 3'},
+    {value: 'R4', label: 'Nach Runde 4'},
+    {value: 'GROUP_STAGE', label: 'Vor den Halbfinals'},
+    {value: 'SEMI_FINAL', label: 'Vor den Finals'},
+  ];
   proposing = signal(false);
   error = signal<string | null>(null);
 
@@ -148,6 +172,14 @@ export class GameGenerationSetupComponent implements OnInit {
     this.proposals.set(proposals);
   }
 
+  addBreak(): void {
+    this.breaks.push({after: 'GROUP_STAGE', minutes: 15});
+  }
+
+  removeBreak(index: number): void {
+    this.breaks.splice(index, 1);
+  }
+
   toggleCategory(id: number): void {
     const current = this.selectedCategoryIds();
     this.selectedCategoryIds.set(
@@ -164,6 +196,9 @@ export class GameGenerationSetupComponent implements OnInit {
         name: this.proposalName || null,
         categoryIds: this.selectedCategoryIds(),
         startTime: this.startTime,
+        breaks: this.breaks.filter(b => b.minutes > 0).map(b => b.after.startsWith('R')
+          ? {afterRound: Number(b.after.substring(1)), afterStage: null, minutes: b.minutes}
+          : {afterRound: null, afterStage: b.after as 'GROUP_STAGE' | 'SEMI_FINAL', minutes: b.minutes}),
       });
       await this.router.navigate(['/v2/games/generate', proposal.id]);
     } catch (e: any) {

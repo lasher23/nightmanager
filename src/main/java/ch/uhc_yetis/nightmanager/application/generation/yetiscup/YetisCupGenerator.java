@@ -36,9 +36,12 @@ public class YetisCupGenerator implements Generator {
     @Override
     @Transactional(rollbackFor = {GenerationException.class, IndexOutOfBoundsException.class})
     public void generate(Category category) {
-        List<Category> subCategories = this.categoryService.findByParentCategory(category);
+        // winner half was created before the loser half
+        List<Category> subCategories = this.categoryService.findByParentCategory(category).stream()
+                .sorted(Comparator.comparingLong(Category::getId)).collect(Collectors.toList());
         List<TeamDto> teams = this.teamService.findByCategory(category).stream().sorted(this.teamComparator).collect(Collectors.toList());
-        List<List<TeamDto>> teamSplitted = List.of(teams.subList(0, 8), teams.subList(8, 18)); // TODO change if more than 18 teams
+        int half = teams.size() / 2; // same split the proposed schedule is built for
+        List<List<TeamDto>> teamSplitted = List.of(teams.subList(0, half), teams.subList(half, teams.size()));
         for (int i = 0; ; i++) {
             if (i == 50_000) {
                 throw new GenerationException(null, "Please try again, maybe you get more luck,");
@@ -46,7 +49,7 @@ public class YetisCupGenerator implements Generator {
             try {
                 LOGGER.info("Try: " + (i + 1));
                 // Looser
-                this.generate(subCategories.get(1), teamSplitted.get(1), List.of(2, 1, 2));
+                this.generate(category, subCategories.get(1), teamSplitted.get(1));
                 break;
             } catch (GenerationException ex) {
             }
@@ -57,7 +60,7 @@ public class YetisCupGenerator implements Generator {
             }
             try {
                 // Winner
-                this.generate(subCategories.get(0), teamSplitted.get(0), List.of(2, 1, 2));
+                this.generate(category, subCategories.get(0), teamSplitted.get(0));
                 break;
             } catch (GenerationException ex) {
                 LOGGER.info("Try: " + i);
@@ -70,23 +73,27 @@ public class YetisCupGenerator implements Generator {
         category.setState(CategoryState.DISABLED);
     }
 
-    private void generate(Category category, List<TeamDto> teamSplitted, List<Integer> hallsToGenerate) {
+    private void generate(Category parentCategory, Category category, List<TeamDto> teamSplitted) {
         List<Team> teams = teamSplitted.stream().map(team -> this.teamService.findById(team.getId())).map(Optional::get).collect(Collectors.toList());
         teams.forEach(team -> this.updateTeam(category, team));
         List<Game> remainingGroupStageGames = this.gameService.getAllGamesByCategoryAndType(category, GameType.GROUP_STAGE).stream().sorted(Comparator.comparing(Game::getStartDate)).collect(Collectors.toList());
+        // only the games of the first rounds count: games of an earlier failed attempt must not block pairings
         List<Pair<Team, List<TeamGenerationData>>> teamsGeneration = teams.stream().map(team -> {
             ArrayList<TeamGenerationData> teamGenerationData = new ArrayList<>();
-            List<Game> games = this.gameService.getAllFromTeam(team);
+            List<Game> games = this.gameService.getAllFromTeam(team).stream()
+                    .filter(game -> game.getCategory().getId() == parentCategory.getId())
+                    .collect(Collectors.toList());
             List<Team> teamsPlayedAgainst = games.stream().map(game -> this.getTeamAgainst(game, team)).collect(Collectors.toList());
             teamGenerationData.add(new TeamGenerationData(new ArrayList<>(), teamsPlayedAgainst));
             return Pair.of(team, (List<TeamGenerationData>) teamGenerationData);
         }).collect(Collectors.toList());
-        List<Team> alreadyGeneratedTeams = new ArrayList<>();
-        this.generate(teams, remainingGroupStageGames, teamsGeneration, alreadyGeneratedTeams, hallsToGenerate.get(0));
-        alreadyGeneratedTeams.clear();
-        this.generate(teams, remainingGroupStageGames, teamsGeneration, alreadyGeneratedTeams, hallsToGenerate.get(1));
-        alreadyGeneratedTeams.clear();
-        this.generate(teams, remainingGroupStageGames, teamsGeneration, alreadyGeneratedTeams, hallsToGenerate.get(2));
+
+        // the proposed schedule places every round of a half as one block of teams/2 consecutive games
+        int gamesPerRound = teams.size() / 2;
+        for (int from = 0; from < remainingGroupStageGames.size(); from += gamesPerRound) {
+            List<Game> roundGames = new ArrayList<>(remainingGroupStageGames.subList(from, Math.min(remainingGroupStageGames.size(), from + gamesPerRound)));
+            this.generateRound(teams, roundGames, teamsGeneration, new ArrayList<>());
+        }
     }
 
     private Team getTeamAgainst(Game game, Team team) {
@@ -97,14 +104,16 @@ public class YetisCupGenerator implements Generator {
         }
     }
 
-    private void generate(List<Team> teams, List<Game> reamainingGroupstageGames, List<Pair<Team, List<TeamGenerationData>>> teamsGeneration, List<Team> alreadygeneratedTeams, Integer hallId) {
+    private void generateRound(List<Team> teams, List<Game> roundGames, List<Pair<Team, List<TeamGenerationData>>> teamsGeneration, List<Team> alreadygeneratedTeams) {
         for (int i = 0; i < teams.size(); i++) {
             Team currentTeam = teams.get(i);
             if (alreadygeneratedTeams.contains(currentTeam)) {
                 continue;
             }
-            Game game = this.getGamePlayedInHall(reamainingGroupstageGames, hallId);
-            reamainingGroupstageGames.remove(game);
+            if (roundGames.isEmpty()) {
+                break; // remaining team has a bye
+            }
+            Game game = roundGames.remove(0);
             Pair<Team, List<TeamGenerationData>> teamAgainst = this.getRandomTeam(currentTeam, i, teamsGeneration, game, alreadygeneratedTeams);
             game.setTeamHome(currentTeam);
             game.setTeamGuest(teamAgainst.getFirst());
@@ -116,16 +125,6 @@ public class YetisCupGenerator implements Generator {
             alreadygeneratedTeams.add(currentTeam);
             alreadygeneratedTeams.add(teamAgainst.getFirst());
         }
-    }
-
-    private Game getGamePlayedInHall(List<Game> reamainingGroupstageGames, Integer hall) {
-        for (int i = 0; i < reamainingGroupstageGames.size(); i++) {
-            Game game = reamainingGroupstageGames.get(i);
-            if (game.getHall().getId() == hall.longValue()) {
-                return game;
-            }
-        }
-        return reamainingGroupstageGames.get(0);
     }
 
     private Pair<Team, List<TeamGenerationData>> getRandomTeam(Team teamToMatchAgainst, int teamToMatchAgainstIndex, List<Pair<Team, List<TeamGenerationData>>> teams, Game game, List<Team> alreadygeneratedTeams) {

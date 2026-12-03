@@ -51,8 +51,15 @@ export interface ProposalSummary {
   gameCount: number;
 }
 
+export interface ScheduleBreak {
+  afterRound: number | null;
+  afterStage: 'GROUP_STAGE' | 'SEMI_FINAL' | null;
+  minutes: number;
+}
+
 export interface ProposeRequest {
   name: string | null;
   categoryIds: number[];
   startTime: string;
+  breaks: ScheduleBreak[];
 }

@@ -33,6 +33,12 @@ dependencies {
     implementation 'com.google.guava:guava:31.1-jre'
     implementation 'com.twilio.sdk:twilio:9.14.0'
     implementation 'jakarta.validation:jakarta.validation-api:3.0.2'
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
 }
 
 node {
