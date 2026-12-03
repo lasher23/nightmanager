@@ -10,7 +10,13 @@ export interface RegistrationGroup {
   fullyBooked: boolean;
   /** JSON-encoded RegistrationGroupInfoRow[] */
   info?: string | null;
-  tournament: { id: number; name: string; state: string };
+  tournament: {
+    id: number;
+    name: string;
+    state: string;
+    dateFrom?: string | null;
+    dateTo?: string | null;
+  };
 }
 
 export function parseGroupInfo(info?: string | null): RegistrationGroupInfoRow[] {

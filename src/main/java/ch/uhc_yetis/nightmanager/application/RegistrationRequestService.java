@@ -257,13 +257,15 @@ public class RegistrationRequestService {
         }
 
         // Sort: oldest member desc, then average age desc
-        LocalDate today = LocalDate.now();
+        LocalDate referenceDate = group.getTournament().getDateFrom() != null
+                ? group.getTournament().getDateFrom()
+                : LocalDate.now();
         approved.sort((a, b) -> {
-            int oldestA = maxAge(a.getMemberBirthdays(), today);
-            int oldestB = maxAge(b.getMemberBirthdays(), today);
+            int oldestA = maxAge(a.getMemberBirthdays(), referenceDate);
+            int oldestB = maxAge(b.getMemberBirthdays(), referenceDate);
             if (oldestA != oldestB) return oldestB - oldestA;
-            double avgA = avgAge(a.getMemberBirthdays(), today);
-            double avgB = avgAge(b.getMemberBirthdays(), today);
+            double avgA = avgAge(a.getMemberBirthdays(), referenceDate);
+            double avgB = avgAge(b.getMemberBirthdays(), referenceDate);
             return Double.compare(avgB, avgA);
         });
 
@@ -287,6 +289,7 @@ public class RegistrationRequestService {
     private int maxAge(List<LocalDate> birthdays, LocalDate today) {
         return birthdays.stream()
                 .mapToInt(bd -> Period.between(bd, today).getYears())
+                .filter(age -> age >= 0 && age <= 120)
                 .max()
                 .orElse(0);
     }
@@ -294,6 +297,7 @@ public class RegistrationRequestService {
     private double avgAge(List<LocalDate> birthdays, LocalDate today) {
         return birthdays.stream()
                 .mapToInt(bd -> Period.between(bd, today).getYears())
+                .filter(age -> age >= 0 && age <= 120)
                 .average()
                 .orElse(0.0);
     }

@@ -21,6 +21,9 @@ interface CategoryBucket {
   imports: [CommonModule, FormsModule, DragDropModule],
   styles: [`
     .bucket-col { min-height: 120px; }
+    .birthday-tooltip { display: block; width: 100%; }
+    .birthday-tooltip > .card { display: block; width: 100%; }
+    .birthday-tooltip:before { white-space: pre-line; max-width: 18rem; text-align: left; }
     .cdk-drag-placeholder { opacity: 0.3; background: #e5e7eb; border-radius: 0.5rem; }
     .cdk-drag-animating { transition: transform 250ms cubic-bezier(0, 0, 0.2, 1); }
     .cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) { transition: transform 250ms cubic-bezier(0, 0, 0.2, 1); }
@@ -110,16 +113,21 @@ interface CategoryBucket {
                          [cdkDropListConnectedTo]="connectedLists()"
                          (cdkDropListDropped)="onDrop($event)">
                       @for (req of bucket.requests; track req.id) {
-                        <div cdkDrag
-                             class="card bg-base-100 shadow-sm cursor-grab active:cursor-grabbing"
-                             [cdkDragData]="req">
-                          <div class="card-body p-2 py-1.5">
-                            <p class="font-semibold text-sm">{{ req.teamName }}</p>
-                            @if (req.memberBirthdays?.length) {
-                              <p class="text-xs text-gray-400">
-                                Ø {{ avgAge(req) }} J. · Älteste: {{ oldestAge(req) }} J.
-                              </p>
-                            }
+                        <div class="tooltip tooltip-right birthday-tooltip"
+                             [attr.data-tip]="birthdayTooltip(req)"
+                             [attr.aria-label]="birthdayTooltip(req)"
+                             tabindex="0">
+                          <div cdkDrag
+                               class="card bg-base-100 shadow-sm cursor-grab active:cursor-grabbing"
+                               [cdkDragData]="req">
+                            <div class="card-body p-2 py-1.5">
+                              <p class="font-semibold text-sm">{{ req.teamName }}</p>
+                              @if (req.memberBirthdays?.length) {
+                                <p class="text-xs text-gray-400">
+                                  Ø {{ avgAge(req) }} J. · Älteste: {{ oldestAge(req) }} J.
+                                </p>
+                              }
+                            </div>
                           </div>
                         </div>
                       }
@@ -274,23 +282,53 @@ export class TournamentGenerateComponent {
     this.router.navigate(['/v2/tournaments/registrations']);
   }
 
-  avgAge(req: RegistrationRequest): number {
-    if (!req.memberBirthdays?.length) return 0;
-    const now = new Date();
-    const ages = req.memberBirthdays.map(d => {
-      const b = new Date(d);
-      let age = now.getFullYear() - b.getFullYear();
-      const hasNotHadBirthdayYet = now.getMonth() < b.getMonth() ||
-        (now.getMonth() === b.getMonth() && now.getDate() < b.getDate());
-      if (hasNotHadBirthdayYet) age--;
-      return age;
-    });
-    return Math.round(ages.reduce((a, b) => a + b, 0) / ages.length);
+  avgAge(req: RegistrationRequest): string {
+    if (!req.memberBirthdays?.length) return '0.0';
+    const ages = req.memberBirthdays
+      .map(d => this.ageAtReferenceDate(d))
+      .filter(age => age >= 0 && age <= 120);
+    if (!ages.length) return '0.0';
+    return (ages.reduce((sum, age) => sum + age, 0) / ages.length).toFixed(1);
   }
 
   oldestAge(req: RegistrationRequest): number {
     if (!req.memberBirthdays?.length) return 0;
-    const now = new Date();
-    return Math.max(...req.memberBirthdays.map(d => now.getFullYear() - new Date(d).getFullYear()));
+    const ages = req.memberBirthdays
+      .map(d => this.ageAtReferenceDate(d))
+      .filter(age => age >= 0 && age <= 120);
+    return ages.length ? Math.max(...ages) : 0;
+  }
+
+  birthdayTooltip(req: RegistrationRequest): string {
+    if (!req.memberBirthdays?.length) return 'Keine Geburtstage erfasst';
+    return req.memberBirthdays
+      .map(d => this.formatBirthday(d))
+      .sort()
+      .join('\n');
+  }
+
+  private ageAtReferenceDate(value: string): number {
+    const [year, month, day] = value.split('-').map(Number);
+    const reference = this.referenceDate();
+    let age = reference.getFullYear() - year;
+    if (reference.getMonth() + 1 < month ||
+      (reference.getMonth() + 1 === month && reference.getDate() < day)) {
+      age--;
+    }
+    return age;
+  }
+
+  private referenceDate(): Date {
+    const dateFrom = this.group()?.tournament.dateFrom;
+    if (dateFrom) {
+      const [year, month, day] = dateFrom.split('-').map(Number);
+      return new Date(year, month - 1, day);
+    }
+    return new Date();
+  }
+
+  private formatBirthday(value: string): string {
+    const [year, month, day] = value.split('-');
+    return `${day}.${month}.${year}`;
   }
 }
