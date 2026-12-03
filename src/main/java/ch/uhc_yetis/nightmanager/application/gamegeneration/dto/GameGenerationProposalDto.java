@@ -88,4 +88,5 @@ public class GameGenerationProposalDto {
     public void setGames(List<ProposedGameDto> games) {
         this.games = games;
     }
+
 }

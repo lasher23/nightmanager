@@ -63,6 +63,36 @@ interface HallBlock {
             Spiel anklicken um Teams &amp; zugehörige Spiele hervorzuheben. Spiele per Drag &amp; Drop verschieben.
           }
         </p>
+        <div class="card bg-base-100 shadow mb-4">
+          <div class="card-body p-4">
+            <div class="flex flex-wrap items-end gap-3">
+              <div>
+                <label class="label"><span class="label-text">Pause ab</span></label>
+                <input type="datetime-local" class="input input-bordered input-sm"
+                       [(ngModel)]="newPauseStart" />
+              </div>
+              <div>
+                <label class="label"><span class="label-text">Dauer</span></label>
+                <div class="flex items-center gap-2">
+                  <input type="number" min="1" class="input input-bordered input-sm w-24"
+                         [(ngModel)]="newPauseMinutes" />
+                  <span class="text-sm">Min.</span>
+                </div>
+              </div>
+              <button class="btn btn-sm btn-outline" (click)="addPause()">+ Pause hinzufügen</button>
+            </div>
+            @for (pause of pauses(); track pause.tempId) {
+              <div class="mt-3 flex w-full items-center justify-between rounded-lg border border-warning/40 bg-warning/10 px-4 py-3"
+                   aria-label="Pause über alle Hallen">
+                <div class="font-mono text-sm font-semibold">
+                  {{ pause.startDate | date: 'HH:mm' }}–{{ pauseEnd(pause) | date: 'HH:mm' }}
+                  <span class="ml-3 text-xs font-normal">Pause · {{ pause.pauseMinutes }} Min. · alle Hallen</span>
+                </div>
+                <button class="btn btn-xs btn-ghost" (click)="removePause(pause)">Entfernen</button>
+              </div>
+            }
+          </div>
+        </div>
         <div cdkDropListGroup class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           @for (block of hallBlocks(); track block.hall.id) {
             <div class="card bg-base-100 shadow">
@@ -168,7 +198,8 @@ export class GameGenerationEditorComponent implements OnInit {
   dirty = false;
   confirmCommit = false;
   confirmDelete = false;
-
+  newPauseStart = '';
+  newPauseMinutes = 15;
   hallBlocks = computed<HallBlock[]>(() => {
     const proposal = this.proposal();
     if (!proposal) return [];
@@ -182,6 +213,12 @@ export class GameGenerationEditorComponent implements OnInit {
 
   hallListIds = computed<string[]>(() => this.halls().map(h => 'hall-' + h.id));
 
+  pauses = computed<ProposedGame[]>(() =>
+    (this.proposal()?.games ?? [])
+      .filter(game => game.pause)
+      .sort((a, b) => new Date(a.startDate).getTime() - new Date(b.startDate).getTime())
+  );
+
   async ngOnInit(): Promise<void> {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.loading.set(true);
@@ -192,6 +229,9 @@ export class GameGenerationEditorComponent implements OnInit {
       ]);
       this.halls.set(halls);
       this.proposal.set(proposal);
+      if (!this.newPauseStart) {
+        this.newPauseStart = this.toLocalDateTimeInput(new Date(proposal.startTime));
+      }
     } catch (e: any) {
       this.error.set(e?.message ?? 'Fehler beim Laden');
     } finally {
@@ -200,6 +240,56 @@ export class GameGenerationEditorComponent implements OnInit {
   }
 
   markDirty(): void {
+    this.dirty = true;
+  }
+
+  private toLocalDateTimeInput(date: Date): string {
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+  }
+
+  pauseEnd(pause: ProposedGame): Date {
+    return new Date(new Date(pause.startDate).getTime() + (pause.pauseMinutes ?? 0) * 60 * 1000);
+  }
+
+  addPause(): void {
+    const proposal = this.proposal();
+    if (!proposal || !this.newPauseStart || this.newPauseMinutes < 1) return;
+    const start = new Date(this.newPauseStart).getTime();
+    const pause: ProposedGame = {
+      tempId: `pause-${Date.now()}`,
+      categoryRef: '',
+      hallId: 0,
+      startDate: new Date(start).toISOString(),
+      type: 'GROUP_STAGE',
+      teamHome: {ref: '', name: 'Pause', existingTeamId: null, categoryRef: null},
+      teamGuest: {ref: '', name: '', existingTeamId: null, categoryRef: null},
+      placeholder: true,
+      pause: true,
+      pauseMinutes: this.newPauseMinutes,
+    };
+    proposal.games.push(pause);
+    proposal.games.forEach(game => {
+      if (game.tempId !== pause.tempId && new Date(game.startDate).getTime() >= start) {
+        game.startDate = new Date(new Date(game.startDate).getTime() + this.newPauseMinutes * 60 * 1000).toISOString();
+      }
+    });
+    this.proposal.set({...proposal});
+    this.dirty = true;
+  }
+
+  removePause(pause: ProposedGame): void {
+    const proposal = this.proposal();
+    if (!proposal) return;
+    const start = new Date(pause.startDate).getTime();
+    const duration = (pause.pauseMinutes ?? 0) * 60 * 1000;
+    proposal.games = proposal.games.filter(game => game.tempId !== pause.tempId);
+    proposal.games.forEach(game => {
+      if (new Date(game.startDate).getTime() >= start + duration) {
+        game.startDate = new Date(new Date(game.startDate).getTime() - duration).toISOString();
+      }
+    });
+    this.proposal.set({...proposal});
     this.dirty = true;
   }
 
@@ -238,6 +328,7 @@ export class GameGenerationEditorComponent implements OnInit {
   }
 
   handleSwapClick(game: ProposedGame): void {
+    if (game.pause) return;
     const first = this.swapFirst();
     if (!first) {
       this.swapFirst.set(game);
@@ -307,7 +398,8 @@ export class GameGenerationEditorComponent implements OnInit {
       });
     }
 
-    proposal.games = this.hallBlocks().flatMap(b => b.games);
+    const realGames = this.hallBlocks().flatMap(b => b.games);
+    proposal.games = [...realGames, ...(proposal.games.filter(game => game.pause))];
     this.proposal.set({...proposal});
     this.dirty = true;
   }

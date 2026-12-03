@@ -167,11 +167,13 @@ public class GameGenerationService {
 
         Map<String, Long> teamIdByRef = new HashMap<>();
         for (ProposedGameDto game : payload.getGames()) {
+            if (game.isPause()) continue;
             resolveTeam(game.getTeamHome(), teamIdByRef, categoryIdByRef);
             resolveTeam(game.getTeamGuest(), teamIdByRef, categoryIdByRef);
         }
 
         for (ProposedGameDto proposedGame : payload.getGames()) {
+            if (proposedGame.isPause()) continue;
             Long categoryId = categoryIdByRef.get(proposedGame.getCategoryRef());
             if (categoryId == null) {
                 throw new CustomException("Kategorie-Referenz '" + proposedGame.getCategoryRef() + "' konnte nicht aufgelöst werden", Status.NOT_FOUND);

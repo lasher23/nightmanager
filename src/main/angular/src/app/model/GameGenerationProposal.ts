@@ -27,6 +27,8 @@ export interface ProposedGame {
   teamHome: TeamRef;
   teamGuest: TeamRef;
   placeholder: boolean;
+  pause?: boolean;
+  pauseMinutes?: number;
 }
 
 export interface GameGenerationProposal {

@@ -13,6 +13,8 @@ public class ProposedGameDto {
     private TeamRefDto teamHome;
     private TeamRefDto teamGuest;
     private boolean placeholder;
+    private boolean pause;
+    private Integer pauseMinutes;
 
     public String getTempId() {
         return tempId;
@@ -76,5 +78,21 @@ public class ProposedGameDto {
 
     public void setPlaceholder(boolean placeholder) {
         this.placeholder = placeholder;
+    }
+
+    public boolean isPause() {
+        return pause;
+    }
+
+    public void setPause(boolean pause) {
+        this.pause = pause;
+    }
+
+    public Integer getPauseMinutes() {
+        return pauseMinutes;
+    }
+
+    public void setPauseMinutes(Integer pauseMinutes) {
+        this.pauseMinutes = pauseMinutes;
     }
 }
