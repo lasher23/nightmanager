@@ -149,6 +149,10 @@ class SchedulePlannerTest {
             List<ProposedGameDto> games = groupGamesOf(payload, half);
             assertEquals(3 * 5, games.size());
             assertTrue(games.stream().allMatch(ProposedGameDto::isPlaceholder));
+            assertTrue(games.stream().allMatch(game ->
+                    (game.getTeamHome().getName() + game.getTeamGuest().getName()).contains(half.equals("virtual-1-winner") ? "Winner" : "Loser")));
+            assertTrue(games.stream().allMatch(game ->
+                    !game.getTeamHome().getName().contains("Setzung") && !game.getTeamGuest().getName().contains("Setzung")));
             assertFalse(minStart(games).isBefore(mainEnd), "follow-up starts before round 2 ended");
         }
         assertEquals(4, byType(payload, GameType.SEMI_FINAL).size());

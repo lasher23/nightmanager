@@ -117,7 +117,7 @@ final class SchedulePlanner {
 
         List<TeamRefDto> seeds = new ArrayList<>();
         for (int i = 0; i < teamCount; i++) {
-            seeds.add(placeholderTeamRef(ref, name + " Setzung " + (i + 1)));
+            seeds.add(placeholderTeamRef(ref, name));
         }
         List<List<GameSpec>> rounds = new ArrayList<>();
         for (int i = 0; i < main.rounds.size(); i++) {

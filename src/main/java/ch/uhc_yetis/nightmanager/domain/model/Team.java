@@ -14,7 +14,7 @@ public class Team {
     @ManyToOne
     @JoinColumn(name = "fk_category")
     private Category category;
-    @Column(unique = true)
+    @Column
     private String name;
     @Column(name = "flagPlaceholder")
     private boolean placeholder;
