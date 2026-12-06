@@ -1,0 +1,143 @@
+<div class="schedule-screen p-4">
+  <section class="print-controls card bg-base-100 shadow-xl mb-6">
+    <div class="card-body gap-5">
+      <div>
+        <h2 class="card-title">Spielplan drucken</h2>
+        <p class="text-sm opacity-70">Titel, Farbe und Kategorien auswählen, dann als Papier oder PDF ausdrucken.</p>
+      </div>
+
+      <label class="form-control w-full max-w-2xl">
+        <span class="label-text mb-2 font-semibold">Titel</span>
+        <input class="input input-bordered w-full" type="text" [(ngModel)]="title" placeholder="z. B. 17. Yetis-Night Hildisrieden" />
+      </label>
+
+      <fieldset>
+        <legend class="mb-2 font-semibold">Farbe</legend>
+        <div class="flex flex-wrap gap-3">
+          <label class="color-choice" [class.selected]="color === 'blue'">
+            <input type="radio" name="schedule-color" value="blue" [(ngModel)]="color" />
+            <span class="color-swatch blue"></span>
+            Blau
+          </label>
+          <label class="color-choice" [class.selected]="color === 'orange'">
+            <input type="radio" name="schedule-color" value="orange" [(ngModel)]="color" />
+            <span class="color-swatch orange"></span>
+            Orange
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <div class="mb-2 flex items-center justify-between gap-4">
+          <legend class="font-semibold">Kategorien</legend>
+          <button type="button" class="btn btn-ghost btn-sm" (click)="toggleAll()">
+            {{ allCategoriesSelected() ? 'Keine auswählen' : 'Alle auswählen' }}
+          </button>
+        </div>
+        <div class="category-grid">
+          @for (category of categories; track category.id) {
+            <label class="category-choice" [class.selected]="isSelected(category)">
+              <input type="checkbox" class="checkbox checkbox-sm checkbox-primary" [checked]="isSelected(category)" (change)="toggleCategory(category)" />
+              <span>{{ category.name }}</span>
+            </label>
+          }
+        </div>
+      </fieldset>
+
+      <div>
+        <button type="button" class="btn btn-primary" [disabled]="loading || !selectedCategories.length" (click)="print()">
+          @if (loading) {
+            <span class="loading loading-spinner loading-sm"></span>
+          }
+          Drucken / PDF speichern
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="preview-heading print-hidden">
+    <span>Vorschau</span>
+    <small>A4 · {{ selectedCategories.length }} Kategorien · {{ selectedGames.length }} Spiele</small>
+  </section>
+
+  <div class="schedule-print" [class.schedule-blue]="color === 'blue'" [class.schedule-orange]="color === 'orange'">
+    <article class="print-page category-page">
+      <header class="document-header">
+        <div class="brand-left">
+          <img src="assets/adds/Sportunion%20Hildisrieden.png" alt="Sport Union Hildisrieden" />
+        </div>
+        <img class="brand-right" src="assets/icons/icon-192x192.png" alt="UHC Yetis Hildisrieden" />
+        <h1>Spielplan</h1>
+        <h2>{{ title || 'Spielplan' }}</h2>
+        <p class="event-line">{{ eventLine() }}</p>
+      </header>
+
+      <main class="category-list">
+        @for (category of selectedCategories; track category.id) {
+          <section class="category-section">
+            <div class="accent-bar">
+              <strong>{{ category.name }}</strong>
+              @if (category.remark) {
+                <span>({{ category.remark }})</span>
+              }
+            </div>
+            <ul class="team-grid">
+              @for (team of teamsFor(category); track team.id) {
+                <li>{{ team.name }}</li>
+              }
+            </ul>
+          </section>
+        }
+      </main>
+
+      <footer class="document-footer">
+        Sport Union Hildisrieden · www.sportunion-hildisrieden.ch
+      </footer>
+    </article>
+
+    <article class="print-page schedule-page">
+      <header class="document-header compact-header">
+        <div class="brand-left">
+          <img src="assets/adds/Sportunion%20Hildisrieden.png" alt="Sport Union Hildisrieden" />
+        </div>
+        <img class="brand-right" src="assets/icons/icon-192x192.png" alt="UHC Yetis Hildisrieden" />
+        <h1>Spielplan</h1>
+        <h2>{{ title || 'Spielplan' }}</h2>
+        <p class="event-line">{{ eventLine() }}</p>
+      </header>
+
+      <table class="schedule-table">
+        <thead>
+          <tr>
+            @for (hall of halls; track hall.id) {
+              <th>{{ hall.name }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of scheduleRows; track row.startDate.getTime()) {
+            <tr>
+              @for (hall of halls; track hall.id) {
+                <td>
+                  @if (gameFor(row, hall); as game) {
+                    <span class="game-time">{{ row.startDate | date:'HH:mm' }}</span>
+                    <span class="game-match">{{ game.teamHome.name }} – {{ game.teamGuest.name }}</span>
+                    <span class="game-category">{{ game.category.name }}</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+
+      @if (!selectedGames.length) {
+        <p class="empty-schedule">Für die ausgewählten Kategorien sind keine Spiele vorhanden.</p>
+      }
+
+      <footer class="document-footer">
+        Sport Union Hildisrieden · www.sportunion-hildisrieden.ch
+      </footer>
+    </article>
+  </div>
+</div>

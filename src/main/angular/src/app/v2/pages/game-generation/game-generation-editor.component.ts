@@ -228,7 +228,9 @@ export class GameGenerationEditorComponent implements OnInit {
         this.gameGenerationService.getProposal(id),
       ]);
       this.halls.set(halls);
+      const timezoneNormalized = this.normalizeProposalTimes(proposal);
       this.proposal.set(proposal);
+      this.dirty = timezoneNormalized;
       if (!this.newPauseStart) {
         this.newPauseStart = this.toLocalDateTimeInput(new Date(proposal.startTime));
       }
@@ -260,7 +262,7 @@ export class GameGenerationEditorComponent implements OnInit {
       tempId: `pause-${Date.now()}`,
       categoryRef: '',
       hallId: 0,
-      startDate: new Date(start).toISOString(),
+      startDate: this.toLocalDateTime(new Date(start)),
       type: 'GROUP_STAGE',
       teamHome: {ref: '', name: 'Pause', existingTeamId: null, categoryRef: null},
       teamGuest: {ref: '', name: '', existingTeamId: null, categoryRef: null},
@@ -271,7 +273,7 @@ export class GameGenerationEditorComponent implements OnInit {
     proposal.games.push(pause);
     proposal.games.forEach(game => {
       if (game.tempId !== pause.tempId && new Date(game.startDate).getTime() >= start) {
-        game.startDate = new Date(new Date(game.startDate).getTime() + this.newPauseMinutes * 60 * 1000).toISOString();
+        game.startDate = this.toLocalDateTime(new Date(new Date(game.startDate).getTime() + this.newPauseMinutes * 60 * 1000));
       }
     });
     this.proposal.set({...proposal});
@@ -286,7 +288,7 @@ export class GameGenerationEditorComponent implements OnInit {
     proposal.games = proposal.games.filter(game => game.tempId !== pause.tempId);
     proposal.games.forEach(game => {
       if (new Date(game.startDate).getTime() >= start + duration) {
-        game.startDate = new Date(new Date(game.startDate).getTime() - duration).toISOString();
+        game.startDate = this.toLocalDateTime(new Date(new Date(game.startDate).getTime() - duration));
       }
     });
     this.proposal.set({...proposal});
@@ -394,7 +396,7 @@ export class GameGenerationEditorComponent implements OnInit {
         times.push(times.length ? times[times.length - 1] + gameMillis : new Date(proposal.startTime).getTime());
       }
       block.games.forEach((game, index) => {
-        game.startDate = new Date(times[index]).toISOString();
+        game.startDate = this.toLocalDateTime(new Date(times[index]));
       });
     }
 
@@ -402,6 +404,36 @@ export class GameGenerationEditorComponent implements OnInit {
     proposal.games = [...realGames, ...(proposal.games.filter(game => game.pause))];
     this.proposal.set({...proposal});
     this.dirty = true;
+  }
+
+  private toLocalDateTime(date: Date): string {
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
+      + `T${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  }
+
+  private normalizeProposalTimes(proposal: GameGenerationProposal): boolean {
+    const normalize = (value: string): string => {
+      if (!/(Z|[+-]\d{2}:?\d{2})$/.test(value)) {
+        return value;
+      }
+      return this.toLocalDateTime(new Date(value));
+    };
+
+    let changed = false;
+    const startTime = normalize(proposal.startTime);
+    if (startTime !== proposal.startTime) {
+      proposal.startTime = startTime;
+      changed = true;
+    }
+    for (const game of proposal.games) {
+      const startDate = normalize(game.startDate);
+      if (startDate !== game.startDate) {
+        game.startDate = startDate;
+        changed = true;
+      }
+    }
+    return changed;
   }
 
   async save(): Promise<void> {

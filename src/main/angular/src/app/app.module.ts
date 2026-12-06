@@ -91,6 +91,7 @@ import { AdminNotificationsOverviewComponent } from './component/admin/admin-not
 import { AdminSendNotificationsComponent } from './component/admin/admin-send-notifications/admin-send-notifications.component';
 import { ServiceWorkerModule } from '@angular/service-worker';
 import {GameComponent} from "./v2/pages/public/public-games/game/game.component";
+import {AdminSchedulePrintComponent} from './component/admin/admin-schedule-print/admin-schedule-print.component';
 
 @NgModule({ declarations: [
         AppComponent,
@@ -121,6 +122,7 @@ import {GameComponent} from "./v2/pages/public/public-games/game/game.component"
         AddComponent,
         AdminNotificationsOverviewComponent,
         AdminSendNotificationsComponent,
+        AdminSchedulePrintComponent,
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,
         CommonModule,

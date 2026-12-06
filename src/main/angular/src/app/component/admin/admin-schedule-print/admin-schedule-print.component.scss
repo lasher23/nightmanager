@@ -1,0 +1,290 @@
+:host {
+  display: block;
+}
+
+.print-controls {
+  max-width: 900px;
+}
+
+.color-choice,
+.category-choice {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  border: 1px solid var(--color-base-300);
+  border-radius: .65rem;
+  padding: .65rem .8rem;
+  cursor: pointer;
+  background: white;
+}
+
+.color-choice.selected,
+.category-choice.selected {
+  border-color: var(--color-primary);
+  background: color-mix(in srgb, var(--color-primary) 8%, white);
+}
+
+.color-choice input {
+  accent-color: var(--color-primary);
+}
+
+.color-swatch {
+  width: 1.25rem;
+  height: 1.25rem;
+  border-radius: .25rem;
+  border: 1px solid rgba(0, 0, 0, .15);
+}
+
+.color-swatch.blue { background: #92b7df; }
+.color-swatch.orange { background: #f7aa68; }
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: .65rem;
+}
+
+.preview-heading {
+  max-width: 210mm;
+  margin: 0 auto .5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 700;
+  color: #475569;
+}
+
+.preview-heading small {
+  font-weight: 400;
+}
+
+.schedule-print {
+  --accent: #92b7df;
+  --accent-dark: #4f83ba;
+  color: #111827;
+  background: #e5e7eb;
+  padding: 16px;
+  font-family: Arial, sans-serif;
+}
+
+.schedule-print.schedule-orange {
+  --accent: #f7aa68;
+  --accent-dark: #d7782d;
+}
+
+.print-page {
+  position: relative;
+  box-sizing: border-box;
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto 16px;
+  padding: 13mm 11mm 16mm;
+  background: white;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, .18);
+  overflow: hidden;
+}
+
+.document-header {
+  position: relative;
+  min-height: 48mm;
+  padding-top: 18mm;
+  text-align: center;
+}
+
+.document-header h1,
+.document-header h2,
+.document-header p {
+  margin: 0;
+}
+
+.document-header h1 {
+  font-size: 24pt;
+  line-height: 1.05;
+  font-weight: 800;
+}
+
+.document-header h2 {
+  margin-top: 2mm;
+  font-size: 17pt;
+  line-height: 1.2;
+  font-weight: 500;
+}
+
+.event-line {
+  margin-top: 2mm !important;
+  font-size: 10pt;
+}
+
+.brand-left {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 48mm;
+}
+
+.brand-left img {
+  display: block;
+  width: 42mm;
+  height: auto;
+}
+
+.brand-right {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 15mm;
+  height: 15mm;
+  object-fit: contain;
+}
+
+.category-section {
+  margin-bottom: 3.2mm;
+  break-inside: avoid;
+}
+
+.accent-bar {
+  display: flex;
+  gap: 5mm;
+  align-items: baseline;
+  padding: 1.5mm 2mm;
+  background: var(--accent);
+  color: #111827;
+  font-size: 8.5pt;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 18mm;
+  row-gap: 1.1mm;
+  margin: 2.5mm 10mm 0 18mm;
+  padding: 0;
+  list-style-position: outside;
+  font-size: 8.5pt;
+}
+
+.compact-header {
+  min-height: 42mm;
+}
+
+.compact-header h1 {
+  font-size: 20pt;
+}
+
+.compact-header h2 {
+  font-size: 14pt;
+}
+
+.schedule-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 6.8pt;
+}
+
+.schedule-table thead {
+  display: table-header-group;
+}
+
+.schedule-table th {
+  padding: 1.8mm 1mm;
+  background: var(--accent);
+  border: 1px solid var(--accent-dark);
+  font-size: 8.5pt;
+}
+
+.schedule-table td {
+  height: 4.2mm;
+  padding: .6mm 1.2mm;
+  border: 1px solid #cbd5e1;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.schedule-table tbody tr {
+  break-inside: avoid;
+}
+
+.game-time {
+  display: inline-block;
+  min-width: 9mm;
+  font-weight: 700;
+}
+
+.game-category {
+  display: block;
+  margin-left: 9mm;
+  color: #64748b;
+  font-size: 6pt;
+}
+
+.empty-schedule {
+  margin-top: 10mm;
+  text-align: center;
+  color: #64748b;
+}
+
+.document-footer {
+  position: absolute;
+  bottom: 7mm;
+  left: 11mm;
+  right: 11mm;
+  border-top: 1px solid #64748b;
+  padding-top: 1.5mm;
+  text-align: center;
+  color: #475569;
+  font-size: 6.5pt;
+}
+
+@media screen and (max-width: 900px) {
+  .schedule-print {
+    overflow-x: auto;
+  }
+}
+
+@page {
+  size: A4 portrait;
+  margin: 8mm;
+}
+
+@media print {
+  :host,
+  .schedule-screen,
+  .schedule-print {
+    display: block;
+    padding: 0;
+    margin: 0;
+    background: white;
+  }
+
+  .print-controls,
+  .print-hidden,
+  .preview-heading {
+    display: none !important;
+  }
+
+  .print-page {
+    width: auto;
+    min-height: 0;
+    margin: 0;
+    padding: 0 0 12mm;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .print-page + .print-page {
+    break-before: page;
+  }
+
+  .schedule-page .document-footer,
+  .category-page .document-footer {
+    position: static;
+    margin-top: 8mm;
+  }
+
+  .accent-bar,
+  .schedule-table th {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
