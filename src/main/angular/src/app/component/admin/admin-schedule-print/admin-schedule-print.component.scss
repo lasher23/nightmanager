@@ -46,7 +46,7 @@
 }
 
 .preview-heading {
-  max-width: 210mm;
+  max-width: 297mm;
   margin: 0 auto .5rem;
   display: flex;
   justify-content: space-between;
@@ -62,6 +62,8 @@
 .schedule-print {
   --accent: #92b7df;
   --accent-dark: #4f83ba;
+  --semi-final: #dbeaf6;
+  --final: #b6d2ed;
   color: #111827;
   background: var(--color-base-200);
   padding: 16px;
@@ -71,13 +73,15 @@
 .schedule-print.schedule-orange {
   --accent: #f7aa68;
   --accent-dark: #d7782d;
+  --semi-final: #ffe1c7;
+  --final: #ffc08d;
 }
 
 .print-page {
   position: relative;
   box-sizing: border-box;
-  width: 210mm;
-  min-height: 297mm;
+  width: 297mm;
+  min-height: 420mm;
   margin: 0 auto 16px;
   padding: 13mm 11mm 16mm;
   background: white;
@@ -206,6 +210,15 @@
   break-inside: avoid;
 }
 
+.schedule-table td.semi-final-game {
+  background: var(--semi-final);
+}
+
+.schedule-table td.final-game {
+  background: var(--final);
+  font-weight: 600;
+}
+
 .game-time {
   display: inline-block;
   min-width: 9mm;
@@ -217,6 +230,46 @@
   margin-left: 9mm;
   color: #64748b;
   font-size: 6pt;
+}
+
+.game-stage {
+  float: right;
+  margin-left: 1mm;
+  color: #334155;
+  font-size: 5.8pt;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.schedule-table.dense {
+  font-size: 6.2pt;
+}
+
+.schedule-table.dense td {
+  height: 3.5mm;
+  padding-top: .35mm;
+  padding-bottom: .35mm;
+}
+
+.schedule-table.dense .game-category {
+  display: inline;
+  margin-left: 1.5mm;
+  font-size: 5.5pt;
+}
+
+.schedule-table.extra-dense {
+  font-size: 5.6pt;
+}
+
+.schedule-table.extra-dense td {
+  height: 3mm;
+  padding-top: .2mm;
+  padding-bottom: .2mm;
+}
+
+.schedule-table.extra-dense th {
+  padding-top: 1.2mm;
+  padding-bottom: 1.2mm;
 }
 
 .empty-schedule {
@@ -244,7 +297,7 @@
 }
 
 @page {
-  size: A4 portrait;
+  size: A3 portrait;
   margin: 8mm;
 }
 
@@ -284,7 +337,9 @@
   }
 
   .accent-bar,
-  .schedule-table th {
+  .schedule-table th,
+  .schedule-table td.semi-final-game,
+  .schedule-table td.final-game {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }

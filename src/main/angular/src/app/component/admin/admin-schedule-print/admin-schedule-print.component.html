@@ -58,7 +58,7 @@
 
   <section class="preview-heading print-hidden">
     <span>Vorschau</span>
-    <small>A4 · {{ selectedCategories.length }} Kategorien · {{ selectedGames.length }} Spiele</small>
+    <small>A3 · {{ selectedCategories.length }} Kategorien · {{ selectedGames.length }} Spiele</small>
   </section>
 
   <div class="schedule-print" [class.schedule-blue]="color === 'blue'" [class.schedule-orange]="color === 'orange'">
@@ -107,7 +107,9 @@
         <p class="event-line">{{ eventLine() }}</p>
       </header>
 
-      <table class="schedule-table">
+      <table class="schedule-table"
+             [class.dense]="scheduleRows.length > 40"
+             [class.extra-dense]="scheduleRows.length > 65">
         <thead>
           <tr>
             @for (hall of halls; track hall.id) {
@@ -119,10 +121,14 @@
           @for (row of scheduleRows; track row.startDate.getTime()) {
             <tr>
               @for (hall of halls; track hall.id) {
-                <td>
+                <td [class.semi-final-game]="gameFor(row, hall)?.type === 'SEMI_FINAL'"
+                    [class.final-game]="gameFor(row, hall)?.type === 'FINAL'">
                   @if (gameFor(row, hall); as game) {
                     <span class="game-time">{{ row.startDate | date:'HH:mm' }}</span>
                     <span class="game-match">{{ game.teamHome.name }} – {{ game.teamGuest.name }}</span>
+                    @if (game.type !== 'GROUP_STAGE') {
+                      <span class="game-stage">{{ game.type === 'SEMI_FINAL' ? 'HF' : 'Final' }}</span>
+                    }
                     <span class="game-category">{{ game.category.name }}</span>
                   }
                 </td>

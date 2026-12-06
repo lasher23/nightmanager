@@ -9,6 +9,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -127,6 +128,7 @@ public class GameGenerationService {
         this.proposalRepository.delete(entity);
     }
 
+    @Transactional
     public List<Category> commit(long id) {
         GameGenerationProposal entity = findProposal(id);
         if (entity.getStatus() == ProposalStatus.COMMITTED) {
