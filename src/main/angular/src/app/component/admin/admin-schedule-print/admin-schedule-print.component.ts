@@ -1,4 +1,7 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnDestroy, OnInit} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {FormsModule} from '@angular/forms';
+import {RouterLink} from '@angular/router';
 import {takeUntilDestroyed} from '@angular/core/rxjs-interop';
 import {Category} from '../../../model/Category';
 import {Game} from '../../../model/Game';
@@ -21,9 +24,10 @@ interface ScheduleRow {
   selector: 'app-admin-schedule-print',
   templateUrl: './admin-schedule-print.component.html',
   styleUrls: ['./admin-schedule-print.component.scss'],
-  standalone: false
+  standalone: true,
+  imports: [CommonModule, FormsModule, RouterLink]
 })
-export class AdminSchedulePrintComponent implements OnInit {
+export class AdminSchedulePrintComponent implements OnInit, OnDestroy {
   title = '';
   color: ScheduleColor = 'blue';
   categories: Category[] = [];
@@ -52,7 +56,12 @@ export class AdminSchedulePrintComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    document.body.classList.add('schedule-print-open');
     this.load();
+  }
+
+  ngOnDestroy(): void {
+    document.body.classList.remove('schedule-print-open');
   }
 
   isSelected(category: Category): boolean {

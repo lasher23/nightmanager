@@ -23,6 +23,10 @@ export const routes: Routes = [
     loadComponent: () => import("./public-rules/public-rules.component").then(c => c.PublicRulesComponent)
   },
   {
+    path: "rules/print",
+    loadComponent: () => import("../../../component/admin/admin-schedule-print/admin-schedule-print.component").then(c => c.AdminSchedulePrintComponent)
+  },
+  {
     path: "categories/:categoryId/ranking",
     loadComponent: () => import("./public-ranking/public-ranking.component").then(c => c.PublicRankingComponent)
 

@@ -33,3 +33,19 @@
 .font-white {
   color: white;
 }
+@media print {
+  body.schedule-print-open * {
+    visibility: hidden;
+  }
+
+  body.schedule-print-open app-admin-schedule-print,
+  body.schedule-print-open app-admin-schedule-print * {
+    visibility: visible;
+  }
+
+  body.schedule-print-open app-admin-schedule-print {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+}

@@ -18,31 +18,3 @@ mat-tab-group {
 mat-tab {
   overflow: scroll;
 }
-@media print {
-  :host {
-    display: block;
-    height: auto;
-    max-height: none;
-    background: white;
-  }
-
-  app-timer,
-  .tabs > .tab {
-    display: none !important;
-  }
-
-  .tabs > .tab-content {
-    display: none;
-  }
-
-  .tabs > .tab:checked + .tab-content {
-    display: block;
-  }
-
-  .p-6,
-  .tab-content,
-  .tabs {
-    margin: 0 !important;
-    padding: 0 !important;
-  }
-}
