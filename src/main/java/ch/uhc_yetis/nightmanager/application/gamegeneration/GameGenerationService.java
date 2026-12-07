@@ -217,7 +217,7 @@ public class GameGenerationService {
 
     private void commitPause(ProposedGameDto pause, List<Hall> halls, Tournament tournament) {
         String label = pause.getPauseLabel() == null || pause.getPauseLabel().isBlank()
-                ? "Rangverkündigung Inpuls"
+                ? "Pause"
                 : pause.getPauseLabel().trim();
         int minutes = pause.getPauseMinutes() != null ? pause.getPauseMinutes() : 10;
         for (Hall hall : halls) {
