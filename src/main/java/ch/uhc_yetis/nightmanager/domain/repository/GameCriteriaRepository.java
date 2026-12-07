@@ -6,6 +6,8 @@ import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.CriteriaBuilder;
 import jakarta.persistence.criteria.CriteriaQuery;
+import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,7 +54,11 @@ public class GameCriteriaRepository {
         }
 
         if (criteria.getTournamentId() != null) {
-            predicates.add(cb.equal(game.get("category").get("tournament").get("id"), criteria.getTournamentId()));
+            Join<Game, ch.uhc_yetis.nightmanager.domain.model.Category> category = game.join("category", JoinType.LEFT);
+            Join<Game, ch.uhc_yetis.nightmanager.domain.model.Tournament> tournament = game.join("tournament", JoinType.LEFT);
+            predicates.add(cb.or(
+                    cb.equal(category.get("tournament").get("id"), criteria.getTournamentId()),
+                    cb.equal(tournament.get("id"), criteria.getTournamentId())));
         }
 
         if (predicates.isEmpty()) {

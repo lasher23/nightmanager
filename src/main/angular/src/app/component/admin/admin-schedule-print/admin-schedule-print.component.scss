@@ -210,6 +210,19 @@
   break-inside: avoid;
 }
 
+.schedule-table td.pause-game {
+  background: #fef3c7;
+  color: #78350f;
+  font-weight: 700;
+  text-align: center;
+}
+
+.pause-label {
+  font-size: 6.4pt;
+  text-transform: uppercase;
+  letter-spacing: .02em;
+}
+
 .schedule-table td.semi-final-game {
   background: var(--semi-final);
 }
@@ -338,6 +351,7 @@
 
   .accent-bar,
   .schedule-table th,
+  .schedule-table td.pause-game,
   .schedule-table td.semi-final-game,
   .schedule-table td.final-game {
     print-color-adjust: exact;

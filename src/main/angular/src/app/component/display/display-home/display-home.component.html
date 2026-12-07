@@ -56,6 +56,9 @@
                       <span class="badge badge-error ml-2">LIVE</span>
                     }
                   </td>
+                  @if (element.pause) {
+                    <td colspan="6" class="bg-warning/20 text-center font-bold">{{ element.pauseLabel || 'Pause' }}</td>
+                  } @else {
                   <td [class.font-bold]="element.type === 'SEMI_FINAL' || element.type === 'FINAL'">{{ element.teamHome.name }}</td>
                   <td class="text-center font-bold" [class.text-error]="element.live">
                     @if (element.state === 'CLOSED' || element.live) {
@@ -72,6 +75,7 @@
                   <td>
                     <span class="badge badge-primary">{{ element.hall.name }}</span>
                   </td>
+                  }
                 </tr>
               }
             </tbody>

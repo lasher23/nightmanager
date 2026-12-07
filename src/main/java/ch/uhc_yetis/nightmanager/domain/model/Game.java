@@ -27,6 +27,10 @@ public class Game {
     private GameState state;
     @Column(name = "flagPlaceholder")
     private boolean placeholder;
+    @Column(columnDefinition = "boolean default false")
+    private boolean pause;
+    @Column
+    private String pauseLabel;
 
     @Column(name = "fk_hall", insertable = false, updatable = false)
     private Long hallId;
@@ -38,6 +42,9 @@ public class Game {
     @ManyToOne
     @JoinColumn(name = "fk_category")
     private Category category;
+    @ManyToOne
+    @JoinColumn(name = "fk_tournament")
+    private Tournament tournament;
     @Column
     private LocalDateTime startDate;
     @Column(nullable = false)
@@ -90,6 +97,14 @@ public class Game {
         this.category = category;
     }
 
+    public Tournament getTournament() {
+        return tournament;
+    }
+
+    public void setTournament(Tournament tournament) {
+        this.tournament = tournament;
+    }
+
     public LocalDateTime getStartDate() {
         return this.startDate;
     }
@@ -120,6 +135,22 @@ public class Game {
 
     public boolean isPlaceholder() {
         return this.placeholder;
+    }
+
+    public boolean isPause() {
+        return pause;
+    }
+
+    public void setPause(boolean pause) {
+        this.pause = pause;
+    }
+
+    public String getPauseLabel() {
+        return pauseLabel;
+    }
+
+    public void setPauseLabel(String pauseLabel) {
+        this.pauseLabel = pauseLabel;
     }
 
     public void setPlaceholder(boolean placeholder) {

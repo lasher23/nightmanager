@@ -167,6 +167,11 @@ public class GameGenerationService {
             }
         }
 
+        List<Hall> halls = this.hallRepository.findAll();
+        if (halls.isEmpty()) {
+            throw new CustomException("Keine Hallen vorhanden", Status.NOT_FOUND);
+        }
+
         Map<String, Long> teamIdByRef = new HashMap<>();
         for (ProposedGameDto game : payload.getGames()) {
             if (game.isPause()) continue;
@@ -175,7 +180,10 @@ public class GameGenerationService {
         }
 
         for (ProposedGameDto proposedGame : payload.getGames()) {
-            if (proposedGame.isPause()) continue;
+            if (proposedGame.isPause()) {
+                commitPause(proposedGame, halls, entity.getTournament());
+                continue;
+            }
             Long categoryId = categoryIdByRef.get(proposedGame.getCategoryRef());
             if (categoryId == null) {
                 throw new CustomException("Kategorie-Referenz '" + proposedGame.getCategoryRef() + "' konnte nicht aufgelöst werden", Status.NOT_FOUND);
@@ -205,6 +213,26 @@ public class GameGenerationService {
                 .map(category -> this.categoryRepository.findById(categoryIdByRef.get(category.getRef()))
                         .orElseThrow(() -> new CustomException("Kategorie nicht gefunden", Status.NOT_FOUND)))
                 .collect(Collectors.toList());
+    }
+
+    private void commitPause(ProposedGameDto pause, List<Hall> halls, Tournament tournament) {
+        String label = pause.getPauseLabel() == null || pause.getPauseLabel().isBlank()
+                ? "Rangverkündigung Inpuls"
+                : pause.getPauseLabel().trim();
+        int minutes = pause.getPauseMinutes() != null ? pause.getPauseMinutes() : 10;
+        for (Hall hall : halls) {
+            Game game = new Game();
+            game.setHall(hall);
+            game.setTournament(tournament);
+            game.setStartDate(pause.getStartDate());
+            game.setDuration(minutes * 60 * 1000L);
+            game.setType(GameType.GROUP_STAGE);
+            game.setState(GameState.OPEN);
+            game.setPlaceholder(true);
+            game.setPause(true);
+            game.setPauseLabel(label);
+            this.gameRepository.save(game);
+        }
     }
 
     private void resolveTeam(TeamRefDto ref, Map<String, Long> teamIdByRef, Map<String, Long> categoryIdByRef) {

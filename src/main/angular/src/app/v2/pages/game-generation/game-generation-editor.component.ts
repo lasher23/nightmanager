@@ -72,6 +72,11 @@ interface HallBlock {
                        [(ngModel)]="newPauseStart" />
               </div>
               <div>
+                <label class="label"><span class="label-text">Bezeichnung</span></label>
+                <input type="text" class="input input-bordered input-sm w-64"
+                       [(ngModel)]="newPauseLabel" />
+              </div>
+              <div>
                 <label class="label"><span class="label-text">Dauer</span></label>
                 <div class="flex items-center gap-2">
                   <input type="number" min="1" class="input input-bordered input-sm w-24"
@@ -86,7 +91,7 @@ interface HallBlock {
                    aria-label="Pause über alle Hallen">
                 <div class="font-mono text-sm font-semibold">
                   {{ pause.startDate | date: 'HH:mm' }}–{{ pauseEnd(pause) | date: 'HH:mm' }}
-                  <span class="ml-3 text-xs font-normal">Pause · {{ pause.pauseMinutes }} Min. · alle Hallen</span>
+                  <span class="ml-3 text-xs font-normal">{{ pause.pauseLabel || 'Pause' }} · {{ pause.pauseMinutes }} Min. · alle Hallen</span>
                 </div>
                 <button class="btn btn-xs btn-ghost" (click)="removePause(pause)">Entfernen</button>
               </div>
@@ -199,6 +204,7 @@ export class GameGenerationEditorComponent implements OnInit {
   confirmCommit = false;
   confirmDelete = false;
   newPauseStart = '';
+  newPauseLabel = 'Rangverkündigung Inpuls';
   newPauseMinutes = 15;
   hallBlocks = computed<HallBlock[]>(() => {
     const proposal = this.proposal();
@@ -264,10 +270,11 @@ export class GameGenerationEditorComponent implements OnInit {
       hallId: 0,
       startDate: this.toLocalDateTime(new Date(start)),
       type: 'GROUP_STAGE',
-      teamHome: {ref: '', name: 'Pause', existingTeamId: null, categoryRef: null},
+      teamHome: {ref: '', name: this.newPauseLabel.trim() || 'Rangverkündigung Inpuls', existingTeamId: null, categoryRef: null},
       teamGuest: {ref: '', name: '', existingTeamId: null, categoryRef: null},
       placeholder: true,
       pause: true,
+      pauseLabel: this.newPauseLabel.trim() || 'Rangverkündigung Inpuls',
       pauseMinutes: this.newPauseMinutes,
     };
     proposal.games.push(pause);

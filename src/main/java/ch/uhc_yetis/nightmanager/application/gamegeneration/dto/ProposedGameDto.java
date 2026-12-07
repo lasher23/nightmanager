@@ -14,6 +14,7 @@ public class ProposedGameDto {
     private TeamRefDto teamGuest;
     private boolean placeholder;
     private boolean pause;
+    private String pauseLabel;
     private Integer pauseMinutes;
 
     public String getTempId() {
@@ -86,6 +87,14 @@ public class ProposedGameDto {
 
     public void setPause(boolean pause) {
         this.pause = pause;
+    }
+
+    public String getPauseLabel() {
+        return pauseLabel;
+    }
+
+    public void setPauseLabel(String pauseLabel) {
+        this.pauseLabel = pauseLabel;
     }
 
     public Integer getPauseMinutes() {

@@ -10,6 +10,8 @@ export interface Game {
   goalsTeamHome: number;
   state: string;
   placeholder: boolean;
+  pause?: boolean;
+  pauseLabel?: string;
   hall: Hall;
   startDate: Date;
   category: Category;

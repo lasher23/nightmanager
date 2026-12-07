@@ -101,6 +101,10 @@ export class AdminSchedulePrintComponent implements OnInit, OnDestroy {
     return row.games[hall.id];
   }
 
+  pauseFor(row: ScheduleRow): Game | undefined {
+    return Object.values(row.games).find(game => game.pause);
+  }
+
   eventLine(): string {
     if (!this.selectedGames.length) {
       return this.activeTournament?.dateFrom ? this.formatDate(new Date(this.activeTournament.dateFrom)) : '';
@@ -145,7 +149,7 @@ export class AdminSchedulePrintComponent implements OnInit, OnDestroy {
   private refreshView(): void {
     this.selectedCategories = this.categories.filter(category => this.isSelected(category));
     this.selectedGames = this.games
-      .filter(game => game.category && this.isSelected(game.category))
+      .filter(game => game.pause || (game.category && this.isSelected(game.category)))
       .sort((a, b) => a.startDate.getTime() - b.startDate.getTime());
 
     const halls = new Map<number, Hall>();
