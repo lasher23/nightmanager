@@ -1,7 +1,7 @@
 @if (!location.pathname.startsWith('/display')) {
   <!-- Mobile navbar (only burger menu) -->
-  <div class="navbar bg-base-100 lg:hidden">
-    <div class="navbar-start">
+  <div class="navbar mobile-navbar bg-base-100 lg:hidden">
+    <div class="navbar-start w-auto">
       <div class="dropdown">
         <label tabindex="0" class="btn btn-ghost">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -13,12 +13,13 @@
         </ul>
       </div>
     </div>
-    <div class="navbar-center shrink-0">
-      <a class="btn btn-ghost normal-case text-xl" routerLink="/v2/public">Yetis</a>
+    <div class="mobile-brand shrink-0">
+      <a class="btn btn-ghost px-2 normal-case text-xl" routerLink="/v2/public">Yetis</a>
     </div>
-    <div class="navbar-end flex items-center gap-1 min-w-0 flex-nowrap">
+    <div class="navbar-end ml-auto flex items-center gap-0 min-w-0 flex-nowrap">
       <!-- Tournament selector (mobile) -->
       <ng-container *ngTemplateOutlet="tournamentSelector"></ng-container>
+      <ng-container *ngTemplateOutlet="globalSearch"></ng-container>
       <a routerLink="/v2/notifications" class="btn btn-ghost btn-circle" title="Notifications">
         <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -43,6 +44,7 @@
       <div class="flex items-center space-x-2">
         <!-- Tournament selector (desktop) -->
         <ng-container *ngTemplateOutlet="tournamentSelector"></ng-container>
+        <ng-container *ngTemplateOutlet="globalSearch"></ng-container>
         <a routerLink="/v2/notifications" class="btn btn-ghost btn-circle" title="Notifications">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
@@ -75,6 +77,64 @@
   </div>
 }
 <router-outlet class="container"></router-outlet>
+
+<ng-template #globalSearch>
+  <div class="global-search relative">
+    <button class="btn btn-ghost btn-circle" type="button" (click)="toggleGlobalSearch()"
+            aria-label="Suche öffnen" [attr.aria-expanded]="searchOpen">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+           stroke="currentColor" aria-hidden="true">
+        <circle cx="11" cy="11" r="7" stroke-width="2"></circle>
+        <path d="m20 20-3.8-3.8" stroke-linecap="round" stroke-width="2"></path>
+      </svg>
+    </button>
+    @if (searchOpen) {
+      <div class="global-search-popover card bg-base-100 shadow-xl z-50">
+        <div class="card-body p-3 gap-2">
+          <div class="flex items-center gap-2">
+            <label class="input input-bordered input-sm flex items-center gap-2 grow">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 opacity-60" fill="none"
+                   viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" stroke-width="2"></circle>
+                <path d="m20 20-3.8-3.8" stroke-linecap="round" stroke-width="2"></path>
+              </svg>
+              <input #globalSearchInput type="search" class="grow min-w-0"
+                     [(ngModel)]="searchQuery" aria-label="Teams und Kategorien suchen"
+                     placeholder="Suchen..." (keydown.escape)="closeGlobalSearch()" />
+            </label>
+            <button class="btn btn-ghost btn-sm btn-circle" type="button" (click)="closeGlobalSearch()"
+                    aria-label="Suche schliessen">✕</button>
+          </div>
+
+          @if (searchQuery.trim()) {
+            <div class="max-h-80 overflow-y-auto menu menu-vertical flex-col flex-nowrap p-0">
+              @for (category of matchingCategories(); track category.id) {
+                <a [routerLink]="'/v2/public/categories/' + category.id + '/ranking'"
+                   (click)="closeGlobalSearch()" class="flex items-center justify-between gap-3">
+                  <span>{{ category.name }}</span>
+                  <span class="badge badge-primary badge-outline badge-sm">Kategorie</span>
+                </a>
+              }
+              @for (team of matchingTeams(); track team.id) {
+                <a routerLink="/v2/public/games" [queryParams]="{teamId: team.id}"
+                   (click)="closeGlobalSearch()" class="flex items-center justify-between gap-3">
+                  <span class="min-w-0">
+                    <span class="block truncate">{{ team.name }}</span>
+                    <span class="block text-xs opacity-60 truncate">{{ team.category.name }}</span>
+                  </span>
+                  <span class="badge badge-secondary badge-outline badge-sm">Team</span>
+                </a>
+              }
+              @if (matchingCategories().length === 0 && matchingTeams().length === 0) {
+                <div class="px-3 py-4 text-sm text-center opacity-60">Keine Ergebnisse</div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</ng-template>
 
 <!-- Tournament selector template (reused in mobile + desktop navbar) -->
 <ng-template #tournamentSelector>

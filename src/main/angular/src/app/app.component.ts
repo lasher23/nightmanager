@@ -1,4 +1,4 @@
-import {Component, inject, OnInit, signal} from '@angular/core';
+import {Component, ElementRef, inject, OnInit, QueryList, signal, ViewChildren} from '@angular/core';
 import {RoleService} from './service/role.service';
 import {Router} from '@angular/router';
 import {ChatService} from './service/chat.service';
@@ -12,6 +12,10 @@ import { NotificationService } from './v2/pages/notifications/notification.servi
 import {AuthService} from './auth/auth.service';
 import {TournamentStore} from './service/tournament-store.service';
 import {Tournament} from './model/Tournament';
+import {CategoryService} from './service/category.service';
+import {TeamService} from './service/team.service';
+import {Category} from './model/Category';
+import {Team} from './model/Team';
 
 @Component({
     selector: 'app-root',
@@ -21,6 +25,11 @@ import {Tournament} from './model/Tournament';
 })
 export class AppComponent implements OnInit {
   navbarCollapsed = false;
+  searchOpen = false;
+  searchQuery = '';
+  searchCategories: Category[] = [];
+  searchTeams: Team[] = [];
+  @ViewChildren('globalSearchInput') globalSearchInputs!: QueryList<ElementRef<HTMLInputElement>>;
 
   isReferee = false;
   lastChatCheckedDate: Date = new Date(Date.now());
@@ -39,6 +48,8 @@ export class AppComponent implements OnInit {
     private sw: SwUpdate,
     private authService: AuthService,
     private stompService: StompService,
+    private categoryService: CategoryService,
+    private teamService: TeamService,
   ) {
     sw.checkForUpdate().catch(console.log);
     sw.versionUpdates.subscribe(event => {
@@ -71,6 +82,14 @@ export class AppComponent implements OnInit {
     this.isReferee$.subscribe(referee => {
       this.isReferee = referee;
     });
+    this.activeTournament$.subscribe(tournament => {
+      if (tournament) {
+        this.loadSearchData();
+      } else {
+        this.searchCategories = [];
+        this.searchTeams = [];
+      }
+    });
     this.isAdmin$.subscribe(isAdmin => {
       this.subscription?.unsubscribe();
       if (this.isReferee || isAdmin) {
@@ -94,6 +113,50 @@ export class AppComponent implements OnInit {
 
   applyUpdate() {
     this.sw.activateUpdate().then(() => document.location.reload());
+  }
+
+  toggleGlobalSearch(): void {
+    this.searchOpen = !this.searchOpen;
+    if (this.searchOpen) {
+      setTimeout(() => {
+        const visibleInput = this.globalSearchInputs.find(input => input.nativeElement.offsetParent !== null);
+        visibleInput?.nativeElement.focus();
+      });
+    } else {
+      this.searchQuery = '';
+    }
+  }
+
+  closeGlobalSearch(): void {
+    this.searchOpen = false;
+    this.searchQuery = '';
+  }
+
+  matchingCategories(): Category[] {
+    const query = this.searchQuery.trim().toLocaleLowerCase();
+    return query
+      ? this.searchCategories
+        .filter(category => category.name?.toLocaleLowerCase().includes(query))
+        .slice(0, 5)
+      : [];
+  }
+
+  matchingTeams(): Team[] {
+    const query = this.searchQuery.trim().toLocaleLowerCase();
+    return query
+      ? this.searchTeams
+        .filter(team => team.name?.toLocaleLowerCase().includes(query))
+        .slice(0, 5)
+      : [];
+  }
+
+  private async loadSearchData(): Promise<void> {
+    const categories = (await this.categoryService.getAllActive()).sort((a, b) => a.id - b.id);
+    const teamsByCategory = await Promise.all(
+      categories.map(category => this.teamService.getAllByCategory(category.id))
+    );
+    this.searchCategories = categories;
+    this.searchTeams = teamsByCategory.flat().filter(team => !team.placeholder);
   }
 
   toggleNavbar() {

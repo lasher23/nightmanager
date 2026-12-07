@@ -2,6 +2,13 @@
   <!-- Time Section -->
   <div class="flex-shrink-0 w-20 text-center text-lg font-semibold text-base-content">
     {{ game.startDate | date: 'HH:mm' }}
+    @if (game.category) {
+      <a class="btn btn-xs btn-outline mt-2 normal-case"
+         [routerLink]="'/v2/public/categories/' + game.category.id + '/ranking'"
+         [attr.aria-label]="'Zur Kategorie ' + game.category.name">
+        Kategorie
+      </a>
+    }
   </div>
 
   <!-- Game Details -->
