@@ -237,10 +237,16 @@ public class AuthorizationServerConfig {
             }
 
             ApplicationUser user = userRepository.findByEmail(email);
-            if (user != null) {
-                var permissions = permissionService.resolvePermissions(user.getRoles());
-                context.getClaims().claim("permissions", permissions);
-                context.getClaims().claim("preferred_username", user.getUsername());
+            var permissions = user != null
+                    ? permissionService.resolvePermissions(user.getRoles())
+                    : authentication.getAuthorities().stream()
+                            .map(org.springframework.security.core.GrantedAuthority::getAuthority)
+                            .filter(authority -> authority.contains(":"))
+                            .collect(java.util.stream.Collectors.toSet());
+
+            context.getClaims().claim("permissions", permissions);
+            context.getClaims().claim("preferred_username", user != null ? user.getUsername() : authentication.getName());
+            if (email != null && !email.isBlank()) {
                 context.getClaims().claim("email", email);
             }
         };

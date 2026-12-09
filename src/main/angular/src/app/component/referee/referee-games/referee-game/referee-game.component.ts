@@ -4,7 +4,6 @@ import {ActivatedRoute, Route, Router} from '@angular/router';
 import {GameService} from '../../../../service/game.service';
 import {Game} from '../../../../model/Game';
 import {SnackbarService} from '../../../../service/snackbar.service';
-import {RoleService} from '../../../../service/role.service';
 import {RefereeGameConfirmDialogComponent} from './referee-game-confirm-dialog/referee-game-confirm-dialog.component';
 import {MatDialog} from '@angular/material/dialog';
 
@@ -20,7 +19,7 @@ export class RefereeGameComponent implements OnInit {
 
   constructor(public dialog: MatDialog, route: ActivatedRoute, private gameService: GameService,
               private snackbarService: SnackbarService,
-              private router: Router, private roleService: RoleService) {
+              private router: Router) {
     route.params.subscribe(x => this.gameService.getGameById(Number(x['id'])).then(y => {
       this.game = y;
       this.showPopup(y);
@@ -67,9 +66,10 @@ export class RefereeGameComponent implements OnInit {
     }));
   }
 
-  completeGameFinally() {
-    this.gameService.completeGame(this.game).then(x => this.snackbarService.dismiss());
-    this.router.navigateByUrl(this.roleService.getDefaultRoute());
+  async completeGameFinally() {
+    await this.gameService.completeGame(this.game);
+    this.snackbarService.dismiss();
+    await this.router.navigateByUrl('/referee/games');
   }
 
   private showPopup(x: Game) {

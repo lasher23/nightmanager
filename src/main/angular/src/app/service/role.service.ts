@@ -26,7 +26,7 @@ export class RoleService {
     );
 
     this.isAdmin$      = perms$.pipe(map(p => p.has('game:manage')));
-    this.isReferee$    = perms$.pipe(map(p => p.has('game:update') && !p.has('game:manage')));
+    this.isReferee$    = perms$.pipe(map(p => p.has('game:update')));
     this.isShotMaster$ = perms$.pipe(map(p => p.has('shot:update') && !p.has('game:manage')));
     this.isLoggedIn$   = this.authService.user$.pipe(map(u => u != null && !u.expired));
   }

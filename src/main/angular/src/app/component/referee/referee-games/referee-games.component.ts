@@ -3,6 +3,7 @@ import {Router} from '@angular/router';
 import {HallService} from '../../../service/hall.service';
 import {GameService} from '../../../service/game.service';
 import {Game} from '../../../model/Game';
+import {Hall} from '../../../model/Hall';
 
 @Component({
     selector: 'app-referee-games',
@@ -11,27 +12,33 @@ import {Game} from '../../../model/Game';
     standalone: false
 })
 export class RefereeGamesComponent implements OnInit {
-  games: Array<Game>;
+  games: Array<Game> = [];
+  hall?: Hall;
   displayedColumns = ['startDate', 'teamHome', 'teamGuest'];
 
   constructor(private router: Router, private hallService: HallService, private gameService: GameService) {
   }
 
-  ngOnInit() {
+  async ngOnInit() {
     if (!this.hallService.isHallSet()) {
-      this.router.navigateByUrl('referee/halls');
-    } else {
-      this.hallService.getCurrentHall().then(x => this.gameService.getAllGamesByHallAndNotCompleted(x)
-      .then(y => this.gameService.sortGames(y))  
-      .then(y => {
-        this.games = y;
-      }));
+      await this.router.navigateByUrl('/referee/halls');
+      return;
+    }
+
+    try {
+      this.hall = await this.hallService.getCurrentHall();
+      const games = await this.gameService.getAllGamesByHallAndNotCompleted(this.hall);
+      this.games = this.gameService.sortGames(games);
+    } catch {
+      await this.router.navigateByUrl('/referee/halls');
     }
   }
 
   onGameClick(game: Game) {
-    this.router.navigate(['referee/games', game.id]);
+    this.router.navigate(['/referee/games', game.id]);
   }
 
-
+  switchHall() {
+    this.router.navigateByUrl('/referee/halls');
+  }
 }

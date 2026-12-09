@@ -73,6 +73,13 @@ export class AppComponent implements OnInit {
   }
 
   ngOnInit() {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('oidc_login') === '1') {
+      url.searchParams.delete('oidc_login');
+      window.history.replaceState(null, '', url.pathname + url.search + url.hash);
+      void this.authService.login();
+    }
+
     try {
       this.navbarCollapsed = localStorage.getItem('navbarCollapsed') === 'true';
     } catch (e) {

@@ -1,5 +1,13 @@
 <div class="p-6">
-  <h1 class="text-2xl font-bold mb-4 text-base-content">Spiele</h1>
+  <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+    <div>
+      <h1 class="text-2xl font-bold text-base-content">Spiele</h1>
+      @if (hall) {
+        <p class="text-sm opacity-70">{{ hall.name }}</p>
+      }
+    </div>
+    <button type="button" class="btn btn-outline btn-sm" (click)="switchHall()">Halle wechseln</button>
+  </div>
   <div class="flex flex-col space-y-2">
     @for (game of games; track game) {
       <a [routerLink]="'/referee/games/' + game.id">

@@ -104,7 +104,9 @@ public class WebSecurity {
         // --- single login filter for all methods ---
         AuthenticationFilter loginFilter = new AuthenticationFilter(providerManager, converter);
         loginFilter.setRequestMatcher(PathPatternRequestMatcher.withDefaults().matcher(org.springframework.http.HttpMethod.POST, "/login"));
-        loginFilter.setSuccessHandler(new SavedRequestAwareAuthenticationSuccessHandler());
+        SavedRequestAwareAuthenticationSuccessHandler successHandler = new SavedRequestAwareAuthenticationSuccessHandler();
+        successHandler.setDefaultTargetUrl("/?oidc_login=1");
+        loginFilter.setSuccessHandler(successHandler);
         loginFilter.setFailureHandler(new SimpleUrlAuthenticationFailureHandler("/login?error"));
         // Must persist the authenticated context to the session (default is request-scoped only)
         loginFilter.setSecurityContextRepository(new HttpSessionSecurityContextRepository());
