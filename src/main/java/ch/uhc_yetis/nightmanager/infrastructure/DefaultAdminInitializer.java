@@ -83,7 +83,7 @@ public class DefaultAdminInitializer implements ApplicationRunner {
         // ADMIN — full control; inherits REFEREE + SHOT_MASTER (which bring in ANONYMOUS transitively)
         Role admin = findOrCreate("ADMIN");
         admin.setPermissions(Set.of(
-                RoleConstants.CATEGORY_CREATE,
+                RoleConstants.CATEGORY_CREATE, RoleConstants.CATEGORY_UPDATE,
                 RoleConstants.GENERATION_CREATE,
                 RoleConstants.NOTIFICATION_CREATE,
                 RoleConstants.TEAM_CREATE,      RoleConstants.TEAM_UPDATE,

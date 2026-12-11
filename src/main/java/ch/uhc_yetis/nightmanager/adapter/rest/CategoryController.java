@@ -38,4 +38,10 @@ public class CategoryController {
     public Category saveNewCategory(@RequestBody Category category) {
         return this.categoryService.createNewCategory(category);
     }
+
+    @PatchMapping("/{id}/display")
+    @PreAuthorize("hasAuthority('" + RoleConstants.CATEGORY_UPDATE + "')")
+    public Category updateShowOnDisplay(@PathVariable long id, @RequestBody Category category) {
+        return this.categoryService.setShowOnDisplay(id, category.isShowOnDisplay());
+    }
 }

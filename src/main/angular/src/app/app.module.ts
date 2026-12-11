@@ -52,6 +52,7 @@ import {
   AdminConfirmDialogComponent
 } from './component/admin/admin-generation/admin-confirm-dialog/admin-confirm-dialog.component';
 import {AdminTeamsComponent} from './component/admin/admin-teams/admin-teams.component';
+import {AdminCategoriesComponent} from './component/admin/admin-categories/admin-categories.component';
 import {SidenavComponent} from './component/sidenav/sidenav.component';
 import {MatButtonModule} from '@angular/material/button';
 import {MatInputModule} from '@angular/material/input';
@@ -112,6 +113,7 @@ import {GameComponent} from "./v2/pages/public/public-games/game/game.component"
         DisplayCategoryDetailsComponent,
         AdminConfirmDialogComponent,
         AdminTeamsComponent,
+        AdminCategoriesComponent,
         SidenavComponent,
         DisplayLiveGameComponent,
         DisplayChooseHallComponent,

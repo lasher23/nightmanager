@@ -1,0 +1,27 @@
+<div class="overflow-x-auto">
+  <table class="table table-compact w-full">
+    <thead>
+      <tr class="bg-base-300">
+        <th>Kategorie</th>
+        <th class="text-center">Auf Anzeige zeigen</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (category of categories; track category.id) {
+        <tr class="hover">
+          <td class="font-semibold">{{ category.name }}</td>
+          <td class="text-center">
+            <input
+              type="checkbox"
+              class="toggle toggle-primary toggle-sm"
+              [(ngModel)]="category.showOnDisplay"
+              [disabled]="savingIds.has(category.id)"
+              (change)="save(category)"
+              [attr.aria-label]="category.name + ' auf Anzeige zeigen'"
+            />
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

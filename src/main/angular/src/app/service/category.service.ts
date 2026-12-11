@@ -25,4 +25,10 @@ export class CategoryService {
   getById(id: number): Promise<Category> {
     return this.http.get<Category>('categories/' + id);
   }
+
+  setShowOnDisplay(category: Category): Promise<Category> {
+    return this.http.patch<Category>(`categories/${category.id}/display`, {
+      showOnDisplay: category.showOnDisplay
+    });
+  }
 }

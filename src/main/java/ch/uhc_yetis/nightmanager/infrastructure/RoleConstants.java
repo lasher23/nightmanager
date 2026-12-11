@@ -12,6 +12,7 @@ public final class RoleConstants {
     public static final String CATEGORY_LIST   = "category:list";
     public static final String CATEGORY_GET    = "category:get";
     public static final String CATEGORY_CREATE = "category:create";
+    public static final String CATEGORY_UPDATE = "category:update";
 
     // ── Chat permissions ──────────────────────────────────────────────────────
     public static final String CHAT_LIST   = "chat:list";

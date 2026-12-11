@@ -37,6 +37,12 @@ public class CategoryService {
         return this.categoryRepository.save(category);
     }
 
+    public Category setShowOnDisplay(long id, boolean showOnDisplay) {
+        Category category = findById(id);
+        category.setShowOnDisplay(showOnDisplay);
+        return this.categoryRepository.save(category);
+    }
+
     public Category save(Category category) {
         return this.categoryRepository.save(category);
     }
