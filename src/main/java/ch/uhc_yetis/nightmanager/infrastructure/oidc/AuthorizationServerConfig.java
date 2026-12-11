@@ -2,6 +2,7 @@ package ch.uhc_yetis.nightmanager.infrastructure.oidc;
 
 import ch.uhc_yetis.nightmanager.domain.model.ApplicationUser;
 import ch.uhc_yetis.nightmanager.domain.repository.ApplicationUserRepository;
+import ch.uhc_yetis.nightmanager.domain.repository.OtpUserRepository;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
@@ -26,8 +27,13 @@ import org.springframework.security.oauth2.server.authorization.client.Registere
 import org.springframework.security.oauth2.server.authorization.settings.AuthorizationServerSettings;
 import org.springframework.security.oauth2.server.authorization.settings.ClientSettings;
 import org.springframework.security.oauth2.server.authorization.settings.TokenSettings;
+import org.springframework.security.oauth2.core.OAuth2Token;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
+import org.springframework.security.oauth2.server.authorization.token.DelegatingOAuth2TokenGenerator;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
+import org.springframework.security.oauth2.server.authorization.token.JwtGenerator;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
+import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenGenerator;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
@@ -85,10 +91,12 @@ public class AuthorizationServerConfig {
 
     @Bean
     @Order(Ordered.HIGHEST_PRECEDENCE)
-    public SecurityFilterChain authorizationServerSecurityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain authorizationServerSecurityFilterChain(
+            HttpSecurity http, OAuth2TokenGenerator<OAuth2Token> tokenGenerator) throws Exception {
         http
             .oauth2AuthorizationServer(oauthServer -> {
                 http.securityMatcher(oauthServer.getEndpointsMatcher());
+                oauthServer.tokenGenerator(tokenGenerator);
                 oauthServer.oidc(Customizer.withDefaults());
             })
             .authorizeHttpRequests(authorize -> authorize.anyRequest().authenticated())
@@ -152,6 +160,18 @@ public class AuthorizationServerConfig {
     public JWKSource<SecurityContext> jwkSource() {
         RSAKey rsaKey = loadOrGenerateRsaKey();
         return new ImmutableJWKSet<>(new JWKSet(rsaKey));
+    }
+
+    @Bean
+    public OAuth2TokenGenerator<OAuth2Token> tokenGenerator(
+            JWKSource<SecurityContext> jwkSource,
+            OAuth2TokenCustomizer<JwtEncodingContext> tokenCustomizer,
+            OtpUserRepository otpUserRepository) {
+        JwtGenerator jwtGenerator = new JwtGenerator(new NimbusJwtEncoder(jwkSource));
+        jwtGenerator.setJwtCustomizer(tokenCustomizer);
+        return new DelegatingOAuth2TokenGenerator(
+                jwtGenerator,
+                new SessionRefreshTokenGenerator(otpUserRepository));
     }
 
     /**
