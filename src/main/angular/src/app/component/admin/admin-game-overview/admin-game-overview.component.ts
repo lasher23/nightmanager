@@ -9,6 +9,8 @@ import {MatDialog} from '@angular/material/dialog';
 import {GameChangeNotifierService} from "../../../service/game-change-notifier.service";
 import {UntilDestroy, untilDestroyed} from "@ngneat/until-destroy";
 import {ActivatedRoute} from "@angular/router";
+import {PermissionService} from "../../../service/permission.service";
+import {Observable} from "rxjs";
 
 export interface HallGamesAssignement {
   hall: Hall;
@@ -37,6 +39,7 @@ export class AdminGameOverviewComponent implements OnInit {
   ];
   widthPerHallTable = '100%';
   fullMode: boolean = false;
+  canNotify$: Observable<boolean>;
 
   constructor(
     private gameService: GameService,
@@ -45,7 +48,9 @@ export class AdminGameOverviewComponent implements OnInit {
     public dialog: MatDialog,
     private gameChangeNotifierService: GameChangeNotifierService,
     private activatedRoute: ActivatedRoute,
+    private permissionService: PermissionService,
   ) {
+    this.canNotify$ = this.permissionService.has$('game:notify');
   }
 
   ngOnInit() {

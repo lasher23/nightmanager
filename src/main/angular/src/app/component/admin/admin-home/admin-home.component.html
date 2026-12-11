@@ -8,7 +8,7 @@
         <app-admin-game-overview></app-admin-game-overview>
       </div>
 
-      @if (fullMode) {
+      @if (fullMode && (hasFullAdminAccess$ | async)) {
         <input type="radio" name="admin_tabs" class="tab" aria-label="Generierung" />
         <div class="tab-content p-4 col-span-full">
           <app-admin-generation></app-admin-generation>
@@ -30,14 +30,14 @@
         <app-admin-chat></app-admin-chat>
       </div>
 
-      @if (fullMode) {
+      @if (fullMode && (hasFullAdminAccess$ | async)) {
         <input type="radio" name="admin_tabs" class="tab" aria-label="Notifications" />
         <div class="tab-content p-4 col-span-full">
           <app-admin-notifications-overview></app-admin-notifications-overview>
         </div>
       }
 
-      @if (fullMode) {
+      @if (fullMode && (hasFullAdminAccess$ | async)) {
         <input type="radio" name="admin_tabs" class="tab" aria-label="Send Notifications" />
         <div class="tab-content p-4 col-span-full">
           <app-admin-send-notifications></app-admin-send-notifications>

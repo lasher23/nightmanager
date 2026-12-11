@@ -97,9 +97,9 @@ export class AppComponent implements OnInit {
         this.searchTeams = [];
       }
     });
-    this.isAdmin$.subscribe(isAdmin => {
+    this.isGameOffice$.subscribe(isGameOffice => {
       this.subscription?.unsubscribe();
-      if (this.isReferee || isAdmin) {
+      if (this.isReferee || isGameOffice) {
         this.subscription = this.chatService.chatChanges$.subscribe(async () => {
           const hallIds: number[] = this.hallService.isHallSet()
             ? [(await this.hallService.getCurrentHall()).id]
@@ -196,6 +196,7 @@ export class AppComponent implements OnInit {
   isLoggedIn$   = this._roleService.isLoggedIn$;
   isReferee$    = this._roleService.isReferee$;
   isAdmin$      = this._roleService.isAdmin$;
+  isGameOffice$ = this._roleService.isGameOffice$;
   isShotMaster$ = this._roleService.isShotMaster$;
 
   notificationService = inject(NotificationService);

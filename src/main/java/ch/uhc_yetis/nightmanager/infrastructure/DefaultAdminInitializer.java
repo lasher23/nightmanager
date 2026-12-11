@@ -20,7 +20,8 @@ import java.util.Set;
  *   ANONYMOUS  — public read permissions
  *   REFEREE    — game:update + chat:create  (inherits ANONYMOUS)
  *   SHOT_MASTER — shot:update               (inherits ANONYMOUS)
- *   ADMIN      — write/manage permissions   (inherits REFEREE + SHOT_MASTER)
+ *   SPIELBUERO  — game-office operations    (inherits USER)
+ *   ADMIN       — full control              (inherits REFEREE + SHOT_MASTER)
  */
 @Component
 public class DefaultAdminInitializer implements ApplicationRunner {
@@ -79,6 +80,17 @@ public class DefaultAdminInitializer implements ApplicationRunner {
         shotMaster.setPermissions(Set.of(RoleConstants.SHOT_UPDATE));
         shotMaster.setChildRoles(Set.of(user));
         roleRepository.save(shotMaster);
+
+        // SPIELBUERO — game-office access without tournament/game-plan generation
+        Role gameOffice = findOrCreate("SPIELBUERO");
+        gameOffice.setPermissions(Set.of(
+                RoleConstants.CHAT_CREATE,
+                RoleConstants.GAME_MANAGE,
+                RoleConstants.CATEGORY_UPDATE,
+                RoleConstants.TEAM_UPDATE
+        ));
+        gameOffice.setChildRoles(Set.of(user));
+        roleRepository.save(gameOffice);
 
         // ADMIN — full control; inherits REFEREE + SHOT_MASTER (which bring in ANONYMOUS transitively)
         Role admin = findOrCreate("ADMIN");

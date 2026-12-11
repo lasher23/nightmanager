@@ -178,9 +178,9 @@
       <a routerLink="/referee/chats" class="text-xl" (click)="($any(document.activeElement))?.blur()" >Schirri Chat</a>
     </li>
   }
-  @if (isAdmin$ | async) {
+  @if (isGameOffice$ | async) {
     <li>
-      <a routerLink="/admin" class="text-xl" (click)="($any(document.activeElement))?.blur()" >Admin</a>
+      <a routerLink="/admin" class="text-xl" (click)="($any(document.activeElement))?.blur()">Admin</a>
     </li>
   }
   @if (isAdmin$ | async) {

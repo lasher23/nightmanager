@@ -15,6 +15,7 @@ import {
 } from './component/display/display-category-details/display-category-details.component';
 import {DisplayLiveGameComponent} from './component/display/display-live-game/display-live-game.component';
 import {RefereeChatComponent} from './component/referee/referee-chat/referee-chat.component';
+import {RoleGuard} from './service/role.guard';
 
 const routes: Routes = [
   {
@@ -72,6 +73,8 @@ const routes: Routes = [
   {
     path: 'admin',
     component: AdminHomeComponent,
+    canActivate: [RoleGuard],
+    data: {permission: 'game:manage'},
   },
   {
     path: 'v2',
