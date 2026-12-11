@@ -150,9 +150,7 @@ public class GameService {
                     .forEach(this.gameRepository::save);
         }
         game.setLive(live);
-        var savedGame = save(game);
-        this.template.convertAndSend("/topic/nightmanager-game-change", "{\"status\":\"GameChanged\"}");
-        return savedGame;
+        return save(game);
     }
 
     public Game getNextGame(Game game) {
