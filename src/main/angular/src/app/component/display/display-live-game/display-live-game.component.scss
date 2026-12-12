@@ -7,33 +7,47 @@
 
 .container {
   min-height: calc(100vh - 64px);
+  width: 100%;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 2rem;
+  padding: 2rem 3rem;
+  box-sizing: border-box;
 }
 
 .no-live-game {
   width: 100%;
-  max-width: 600px;
+  max-width: 1200px;
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 200px;
 }
 
+.no-live-game .alert {
+  padding: clamp(2rem, 4vw, 4rem);
+  font-size: clamp(2rem, 4vw, 4rem);
+  font-weight: 700;
+  text-align: center;
+}
+
+.no-live-game svg {
+  width: clamp(2.5rem, 5vw, 5rem);
+  height: clamp(2.5rem, 5vw, 5rem);
+}
+
 .game-container {
   display: grid;
   grid-template-rows: 1fr auto;
-  gap: 2rem;
+  gap: clamp(1.5rem, 2vw, 2.5rem);
   width: 100%;
-  max-width: 1000px;
+  max-width: 1600px;
 }
 
 .live-game-card {
   position: relative;
-  padding: 3rem 2rem;
+  padding: clamp(2.5rem, 4vw, 5rem) clamp(2rem, 4vw, 5rem);
   background: white;
   border-radius: 2rem;
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -42,8 +56,8 @@
 
 .score-section {
   display: grid;
-  grid-template-columns: 1fr 80px 1fr;
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(1.5rem, 3vw, 4rem);
   align-items: center;
   justify-items: center;
 }
@@ -56,15 +70,17 @@
 }
 
 .team-name {
-  font-size: 2rem;
-  font-weight: 700;
+  font-size: clamp(2.5rem, 3.5vw, 4.5rem);
+  font-weight: 800;
   color: #333;
+  line-height: 1.1;
   text-align: center;
   max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .score-display {
-  font-size: 180px;
+  font-size: clamp(12rem, 18vw, 22rem);
   font-weight: 900;
   line-height: 1;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -91,7 +107,7 @@
 }
 
 .separator {
-  font-size: 120px;
+  font-size: clamp(8rem, 12vw, 15rem);
   font-weight: 900;
   color: #667eea;
   line-height: 1;
@@ -99,7 +115,7 @@
 }
 
 .next-game-card {
-  padding: 2rem;
+  padding: clamp(2rem, 3vw, 3.5rem);
   background: white;
   border-radius: 1.5rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
@@ -107,7 +123,7 @@
 
 .card-title {
   text-align: center;
-  font-size: 1.5rem;
+  font-size: clamp(2rem, 3vw, 3.5rem);
   font-weight: 700;
   color: #667eea;
   margin: 0 0 1.5rem 0;
@@ -117,21 +133,23 @@
 
 .next-game-content {
   display: grid;
-  grid-template-columns: 1fr 60px 1fr;
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 3rem);
   align-items: center;
   justify-items: center;
 }
 
 .next-team {
-  font-size: 1.25rem;
-  font-weight: 600;
+  font-size: clamp(1.75rem, 3vw, 3rem);
+  font-weight: 700;
   color: #555;
   text-align: center;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .next-separator {
-  font-size: 1rem;
+  font-size: clamp(1.5rem, 2.5vw, 2.5rem);
   font-weight: 700;
   color: #667eea;
   opacity: 0.6;
